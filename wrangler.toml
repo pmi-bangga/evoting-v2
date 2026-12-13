@@ -1,0 +1,12 @@
+name = "evoting-pmr-2026"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "."
+
+# Binding Database D1:
+# Jika deploy melalui Dashboard Cloudflare Pages (via GitHub),
+# atur Binding ini di: Settings -> Bindings -> Add -> D1 database
+# Variable name: DB
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "evoting-pmr-db"
+# database_id = "GANTI_DENGAN_DATABASE_ID_ANDA"

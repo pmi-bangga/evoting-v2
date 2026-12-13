@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Layar Proyektor &amp; Live Count — E-Voting PMR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-screen bg-slate-950 text-white flex flex-col selection:bg-red-600 selection:text-white">
+  <!-- Top Bar -->
+  <header class="border-b border-white/10 bg-slate-950/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brand-logo"></div>
+        <div>
+          <p id="org-name" class="text-[11px] font-bold uppercase tracking-widest text-red-400">PMI Kabupaten Purbalingga</p>
+          <h1 id="event-title" class="text-base sm:text-xl font-extrabold text-white leading-tight">Youth Conference PMR 2026</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap text-xs">
+        <span id="live-indicator" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-bold bg-white/10 text-slate-200 border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Sinkronisasi tiap 6 detik (<span id="countdown">6</span>s)
+        </span>
+        <button type="button" id="btn-toggle-poll" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold transition">
+          Jeda
+        </button>
+        <button type="button" id="btn-fullscreen" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-semibold transition">
+          Layar Penuh
+        </button>
+        <a href="/" class="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 font-bold transition">Bilik Suara</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 flex flex-col justify-center">
+    <!-- KPI Ringkasan Partisipasi (Selalu Tampil) -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-8">
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total DPT</p>
+        <p id="kpi-dpt" class="text-2xl sm:text-4xl font-extrabold mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hadir Terverifikasi</p>
+        <p id="kpi-hadir" class="text-2xl sm:text-4xl font-extrabold text-sky-400 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Suara Sah Masuk</p>
+        <p id="kpi-votes" class="text-2xl sm:text-4xl font-extrabold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="rounded-2xl bg-white/5 border border-white/10 p-4 sm:p-5">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Partisipasi</p>
+        <p id="kpi-turnout" class="text-2xl sm:text-4xl font-extrabold text-amber-400 mt-1">0%</p>
+      </div>
+    </section>
+
+    <!-- MODE SIAGA (Standby Saat Pemungutan Berlangsung) -->
+    <section id="view-standby" class="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-red-950/60 border border-white/10 p-8 sm:p-14 text-center shadow-2xl">
+      <div class="inline-flex items-center gap-2 rounded-full bg-red-500/15 border border-red-400/30 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-red-300 mb-6">
+        <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+        <span id="standby-status-text">Pemungutan Suara Sedang Berlangsung</span>
+      </div>
+
+      <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight mb-4">
+        Mode Siaga Layar Proyektor
+      </h2>
+      <p class="max-w-2xl mx-auto text-sm sm:text-lg text-slate-300 leading-relaxed mb-8">
+        Untuk menjaga kerahasiaan dan objektivitas selama pemungutan suara, perolehan suara masing-masing kandidat disembunyikan sementara hingga panitia membuka sesi pengumuman resmi.
+      </p>
+
+      <!-- Progress Bar Partisipasi -->
+      <div class="max-w-xl mx-auto">
+        <div class="flex justify-between text-xs font-bold text-slate-300 mb-2">
+          <span>Progres Suara Masuk</span>
+          <span id="standby-progress-label">0 / 0 Pemilih</span>
+        </div>
+        <div class="h-4 rounded-full bg-white/10 overflow-hidden p-0.5 border border-white/10">
+          <div id="standby-progress-bar" class="h-full rounded-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-700" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <p id="standby-clock" class="mt-8 text-2xl sm:text-3xl font-extrabold tabular-nums text-white/80">--:--:--</p>
+    </section>
+
+    <!-- MODE PENGUMUMAN / PODIUM RESMI -->
+    <section id="view-published" class="hidden space-y-8 animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-300 mb-2">
+            Rekapitulasi Resmi Terbuka
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-white">Hasil Perolehan Suara</h2>
+        </div>
+        <p class="text-xs text-slate-400">Diperbarui: <span id="last-updated">-</span></p>
+      </div>
+
+      <!-- Podium Top 3 -->
+      <div id="podium-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end"></div>
+
+      <!-- Rincian Grafik Batang Semua Kandidat -->
+      <div class="rounded-3xl bg-white/5 border border-white/10 p-6 sm:p-8">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 mb-5">Distribusi Lengkap Perolehan Suara</h3>
+        <div id="bars-list" class="space-y-5"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/common.js"></script>
+  <script>
+    const { escapeHtml, initials, apiFetch, pmiBadgeSvg } = window.EVoting;
+    document.getElementById('brand-logo').innerHTML = pmiBadgeSvg(38);
+
+    const POLL_INTERVAL_SEC = 6; // Roadmap v2.0 (1.A): Interval polling 5-8 detik
+    let countdown = POLL_INTERVAL_SEC;
+    let paused = false;
+
+    function updateClock() {
+      const el = document.getElementById('standby-clock');
+      if (el) {
+        el.textContent = new Date().toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        }) + ' WIB';
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function renderPublished(data) {
+      const candidates = data.candidates || [];
+      const podium = document.getElementById('podium-grid');
+
+      // Susun podium visual: Juara 2 (kiri), Juara 1 (tengah/tertinggi), Juara 3 (kanan) di desktop
+      const top3 = candidates.slice(0, 3);
+      const orderMap = top3.length === 3 ? [top3[1], top3[0], top3[2]] : top3;
+      const rankMeta = new Map();
+      top3.forEach((c, idx) => rankMeta.set(c.id, idx + 1));
+
+      podium.innerHTML = orderMap.map((c) => {
+        const rank = rankMeta.get(c.id) || 1;
+        const isFirst = rank === 1;
+        const borderClass = isFirst
+          ? 'border-amber-400/60 bg-gradient-to-b from-amber-500/20 via-slate-900 to-slate-900 md:py-9 shadow-2xl shadow-amber-500/10'
+          : rank === 2
+            ? 'border-slate-300/30 bg-white/5 md:py-6'
+            : 'border-orange-400/30 bg-white/5 md:py-5';
+
+        const medal = rank === 1 ? '🏆 Peringkat 1' : rank === 2 ? '🥈 Peringkat 2' : '🥉 Peringkat 3';
+        const accent = c.accent_color || '#DC2626';
+
+        return `
+          <div class="rounded-3xl border ${borderClass} p-6 text-center transition-all ${isFirst ? 'order-first md:order-none' : ''}">
+            <span class="inline-block rounded-full px-3 py-1 text-xs font-extrabold ${isFirst ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'} mb-4">
+              ${medal}
+            </span>
+            <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-xl font-extrabold text-white mb-3 shadow-lg" style="background:${escapeHtml(accent)}">
+              ${escapeHtml(initials(c.name))}
+            </div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-400">No. Urut ${escapeHtml(c.ballot_number)}</p>
+            <h3 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${escapeHtml(c.name)}</h3>
+            <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(c.party_name || '')} ${c.school ? '• ' + escapeHtml(c.school) : ''}</p>
+            <div class="mt-5 pt-4 border-t border-white/10">
+              <p class="text-3xl sm:text-4xl font-extrabold tabular-nums text-white">${escapeHtml(c.vote_count)} <span class="text-sm font-semibold text-slate-400">Suara</span></p>
+              <p class="text-sm font-bold text-amber-300 mt-0.5">${escapeHtml(c.percentage)}%</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const bars = document.getElementById('bars-list');
+      bars.innerHTML = candidates.map((c) => {
+        const accent = c.accent_color || '#DC2626';
+        return `
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+              <div>
+                <span class="inline-block text-xs font-extrabold px-2 py-0.5 rounded bg-white/10 text-white mr-2">No. ${escapeHtml(c.ballot_number)}</span>
+                <span class="font-bold text-white text-sm sm:text-base">${escapeHtml(c.name)}</span>
+                <span class="text-xs text-slate-400 ml-1">${escapeHtml(c.party_name ? `(${c.party_name})` : '')}</span>
+              </div>
+              <div class="text-sm font-extrabold tabular-nums">
+                <span>${escapeHtml(c.vote_count)} suara</span>
+                <span class="text-slate-400 ml-1.5">(${escapeHtml(c.percentage)}%)</span>
+              </div>
+            </div>
+            <div class="h-4 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-700" style="width:${Math.max(Number(c.percentage) || 0, 2)}%; background:${escapeHtml(accent)}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchResults() {
+      try {
+        const data = await apiFetch('/api/results');
+        document.getElementById('event-title').textContent = data.event_title;
+        document.getElementById('org-name').textContent = data.organization;
+
+        const s = data.summary || {};
+        const dpt = Number(s.total_dpt || 0);
+        const hadir = Number(s.checked_in || 0);
+        const votes = Number(s.total_votes || 0);
+        const turnout = dpt > 0 ? ((votes / dpt) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('kpi-dpt').textContent = dpt;
+        document.getElementById('kpi-hadir').textContent = hadir;
+        document.getElementById('kpi-votes').textContent = votes;
+        document.getElementById('kpi-turnout').textContent = `${turnout}%`;
+        document.getElementById('last-updated').textContent = new Date().toLocaleTimeString('id-ID');
+
+        document.getElementById('standby-progress-label').textContent = `${votes} / ${dpt} Pemilih (${turnout}%)`;
+        document.getElementById('standby-progress-bar').style.width = `${Math.min(Number(turnout), 100)}%`;
+        document.getElementById('standby-status-text').textContent = data.voting_open
+          ? 'Pemungutan Suara Sedang Berlangsung'
+          : 'Pemungutan Suara Ditutup — Menunggu Pengumuman Panitia';
+
+        if (data.results_published) {
+          document.getElementById('view-standby').classList.add('hidden');
+          document.getElementById('view-published').classList.remove('hidden');
+          renderPublished(data);
+        } else {
+          document.getElementById('view-published').classList.add('hidden');
+          document.getElementById('view-standby').classList.remove('hidden');
+        }
+      } catch (_) {
+        // Diamkan sesaat agar layar proyektor tetap stabil jika jaringan kedip
+      }
+    }
+
+    setInterval(() => {
+      if (paused) return;
+      countdown -= 1;
+      if (countdown <= 0) {
+        countdown = POLL_INTERVAL_SEC;
+        fetchResults();
+      }
+      document.getElementById('countdown').textContent = countdown;
+    }, 1000);
+
+    document.getElementById('btn-toggle-poll').addEventListener('click', (e) => {
+      paused = !paused;
+      e.target.textContent = paused ? 'Lanjutkan' : 'Jeda';
+      document.getElementById('live-indicator').classList.toggle('opacity-60', paused);
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', async () => {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        await document.exitFullscreen().catch(() => {});
+      }
+    });
+
+    fetchResults();
+  </script>
+</body>
+</html>

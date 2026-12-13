@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bilik Suara Digital — E-Voting Youth Conference PMR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-red-50/40 flex flex-col">
+  <!-- Header -->
+  <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brand-logo"></div>
+        <div>
+          <p id="org-name" class="text-[11px] font-semibold uppercase tracking-wider text-red-600">PMI Kabupaten Purbalingga</p>
+          <h1 id="event-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Youth Conference PMR 2026</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="session-pill" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-slate-100 text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+          Memuat status...
+        </span>
+        <nav class="flex items-center gap-1.5 text-xs font-semibold">
+          <a href="/presensi" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Presensi</a>
+          <a href="/results" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Live Count</a>
+          <a href="/admin" class="px-3 py-1.5 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">Panitia</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-10">
+    <!-- Step: Loading -->
+    <section id="view-loading" class="max-w-md mx-auto text-center py-16">
+      <div class="w-10 h-10 border-4 border-red-200 border-t-red-600 rounded-full animate-spin mx-auto mb-4"></div>
+      <p class="text-sm font-medium text-slate-500">Menghubungkan ke Bilik Suara Digital...</p>
+    </section>
+
+    <!-- Step: Bilik Terkunci -->
+    <section id="view-closed" class="hidden max-w-lg mx-auto animate-pop">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Bilik Suara Sedang Ditutup</h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-6">
+          Sesi pemungutan suara belum dibuka atau telah resmi ditutup oleh panitia. Pantau perkembangan atau pengumuman resmi melalui layar Live Count.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="/results" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 transition">
+            Buka Layar Hasil / Live Count
+          </a>
+          <button type="button" id="btn-retry-status" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            Periksa Ulang
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 1: Masukkan Token -->
+    <section id="view-token" class="hidden max-w-lg mx-auto animate-pop">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xl shadow-slate-200/50 p-6 sm:p-8">
+        <div class="flex items-center gap-3 mb-5">
+          <div class="w-11 h-11 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-red-600">Langkah 1 dari 2</span>
+            <h2 class="text-xl font-extrabold text-slate-900">Masuk Bilik Suara</h2>
+          </div>
+        </div>
+
+        <div id="prefill-banner" class="hidden mb-4 rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-xs sm:text-sm text-emerald-800">
+          Token digital Anda dari halaman Presensi telah diisikan otomatis. Klik tombol di bawah untuk membuka surat suara.
+        </div>
+
+        <form id="form-token" class="space-y-4">
+          <div>
+            <label for="input-token" class="block text-sm font-semibold text-slate-700 mb-1.5">
+              Kode Token Hak Suara (Sekali Pakai)
+            </label>
+            <input
+              id="input-token"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="Contoh: PMR-7K2M-9P"
+              class="token-input w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-center text-lg sm:text-xl font-extrabold uppercase text-slate-900 placeholder:text-slate-400 placeholder:font-medium placeholder:tracking-normal focus:border-red-500 focus:bg-white focus:outline-none transition"
+              required
+            />
+          </div>
+
+          <div id="token-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-rose-700"></div>
+
+          <button
+            type="submit"
+            id="btn-verify-token"
+            class="w-full rounded-2xl bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3.5 px-5 text-base shadow-lg shadow-red-600/25 transition flex items-center justify-center gap-2"
+          >
+            <span>Buka Surat Suara</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </form>
+
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-500">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            <span>Asas Rahasia: Token tidak terhubung ke identitas pemilih.</span>
+          </div>
+          <a href="/presensi" class="font-bold text-red-600 hover:underline shrink-0">Belum punya token? Presensi →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 2: Surat Suara / Pilih Kandidat -->
+    <section id="view-ballot" class="hidden animate-pop">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-600 mb-1">
+            Langkah 2 dari 2 • Surat Suara Digital
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Tentukan Pilihan Anda</h2>
+          <p class="text-sm text-slate-600 mt-1">Ketuk kartu kandidat untuk melihat visi &amp; misi, lalu tekan tombol <strong>Pilih Kandidat</strong>.</p>
+        </div>
+        <button type="button" id="btn-change-token" class="self-start sm:self-auto text-xs font-semibold text-slate-500 hover:text-slate-800 px-3 py-2 rounded-xl border border-slate-200 bg-white">
+          Ganti Token
+        </button>
+      </div>
+
+      <div id="candidates-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- Step 3: Tanda Terima Suara -->
+    <section id="view-success" class="hidden max-w-lg mx-auto animate-pop">
+      <div class="bg-white rounded-3xl border border-emerald-200 shadow-xl shadow-emerald-100/60 p-8 text-center">
+        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5">
+          <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Suara Anda Telah Tercatat!</h2>
+        <p class="text-sm text-slate-600 leading-relaxed mb-5">
+          Terima kasih telah menggunakan hak pilih Anda dalam <span class="font-semibold text-slate-800" id="success-event-name">Youth Conference PMR</span>.
+          Token Anda kini hangus dan pilihan Anda tersimpan secara rahasia di kotak suara.
+        </p>
+
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 px-4 py-3 text-xs text-slate-600 mb-6 space-y-1">
+          <p>Waktu Pencatatan: <strong id="receipt-time" class="text-slate-800">-</strong></p>
+          <p>Status: <strong class="text-emerald-700">Suara Sah Masuk Kotak Suara</strong></p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center">
+          <a href="/results" class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-slate-900 text-white text-sm font-bold hover:bg-slate-800 transition">
+            Lihat Layar Live Count
+          </a>
+          <button type="button" id="btn-reset-booth" class="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition">
+            Selesai / Pemilih Berikutnya
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Detail Visi Misi -->
+  <div id="modal-detail" class="hidden fixed inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <div>
+          <span id="detail-badge" class="inline-block text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-50 text-red-700 mb-2">No. Urut 1</span>
+          <h3 id="detail-name" class="text-xl font-extrabold text-slate-900">Nama Kandidat</h3>
+          <p id="detail-meta" class="text-xs font-semibold text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" id="btn-close-detail" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm text-slate-700">
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Visi</h4>
+          <p id="detail-vision" class="leading-relaxed bg-slate-50 rounded-2xl p-3.5 border border-slate-100"></p>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Misi</h4>
+          <p id="detail-mission" class="leading-relaxed whitespace-pre-line bg-slate-50 rounded-2xl p-3.5 border border-slate-100"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2">
+        <button type="button" id="btn-detail-close-2" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700">Tutup</button>
+        <button type="button" id="btn-detail-select" class="px-5 py-2.5 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700">Pilih Kandidat Ini</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Pilihan -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-pop text-center">
+      <div id="confirm-number" class="w-16 h-16 rounded-2xl bg-red-600 text-white text-2xl font-extrabold flex items-center justify-center mx-auto mb-4 shadow-lg">1</div>
+      <h3 class="text-xl font-extrabold text-slate-900 mb-1">Konfirmasi Pilihan Anda</h3>
+      <p class="text-sm text-slate-600 mb-4">Anda akan memberikan suara sah kepada:</p>
+      <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 mb-5">
+        <p id="confirm-name" class="text-lg font-extrabold text-slate-900">-</p>
+        <p id="confirm-meta" class="text-xs font-semibold text-slate-500 mt-1">-</p>
+      </div>
+      <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2 mb-5">
+        Pilihan tidak dapat diubah atau dibatalkan setelah dikirim.
+      </p>
+      <div class="grid grid-cols-2 gap-3">
+        <button type="button" id="btn-cancel-vote" class="py-3 px-4 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+          Kembali
+        </button>
+        <button type="button" id="btn-submit-vote" class="py-3 px-4 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 shadow-lg shadow-red-600/25">
+          Ya, Kirim Suara
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-200/70 bg-white/70 py-4 text-center text-xs text-slate-500">
+    Sistem E-Voting Youth Conference PMR v2.0 • Didesain untuk pemungutan suara jujur, cepat, dan rahasia.
+  </footer>
+
+  <script src="/assets/common.js"></script>
+  <script>
+    const { escapeHtml, initials, apiFetch, showToast, pmiBadgeSvg } = window.EVoting;
+    document.getElementById('brand-logo').innerHTML = pmiBadgeSvg(38);
+
+    const state = {
+      config: null,
+      token: '',
+      candidates: [],
+      selectedCandidate: null,
+    };
+
+    const views = ['loading', 'closed', 'token', 'ballot', 'success'];
+    function showView(name) {
+      for (const v of views) {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== name);
+      }
+    }
+
+    async function loadInitial() {
+      showView('loading');
+      try {
+        const config = await apiFetch('/api/config');
+        state.config = config;
+        document.getElementById('event-title').textContent = config.event_title;
+        document.getElementById('org-name').textContent = config.organization;
+        document.getElementById('success-event-name').textContent = config.event_title;
+
+        const pill = document.getElementById('session-pill');
+        if (config.voting_open) {
+          pill.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Bilik Terbuka';
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          pill.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-500"></span> Bilik Terkunci';
+          showView('closed');
+          return;
+        }
+
+        // Cek apakah ada token digital yang dibawa dari halaman /presensi
+        const savedToken = sessionStorage.getItem('pmr_digital_token');
+        if (savedToken) {
+          document.getElementById('input-token').value = savedToken;
+          document.getElementById('prefill-banner').classList.remove('hidden');
+        }
+        showView('token');
+      } catch (err) {
+        showToast(err.message, 'error');
+        showView('closed');
+      }
+    }
+
+    function renderCandidates() {
+      const grid = document.getElementById('candidates-grid');
+      if (state.candidates.length === 0) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-500 border border-slate-200">Belum ada kandidat terdaftar. Hubungi panitia.</div>';
+        return;
+      }
+
+      grid.innerHTML = state.candidates.map((c) => {
+        const accent = c.accent_color || '#DC2626';
+        const avatar = c.photo_url
+          ? `<img src="${escapeHtml(c.photo_url)}" alt="${escapeHtml(c.name)}" class="w-20 h-20 rounded-2xl object-cover border border-slate-200 shadow-sm" />`
+          : `<div class="w-20 h-20 rounded-2xl flex items-center justify-center text-2xl font-extrabold text-white shadow-md" style="background:${escapeHtml(accent)}">${escapeHtml(initials(c.name))}</div>`;
+
+        return `
+          <article class="group bg-white rounded-3xl border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-0.5 transition-all overflow-hidden flex flex-col">
+            <div class="h-2.5 w-full" style="background:${escapeHtml(accent)}"></div>
+            <div class="p-6 flex-1 flex flex-col">
+              <div class="flex items-start justify-between gap-3 mb-4">
+                ${avatar}
+                <div class="text-right">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 block">No. Urut</span>
+                  <span class="inline-flex items-center justify-center w-11 h-11 rounded-2xl text-xl font-extrabold text-white shadow-sm" style="background:${escapeHtml(accent)}">${escapeHtml(c.ballot_number)}</span>
+                </div>
+              </div>
+
+              <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(c.name)}</h3>
+              <p class="text-xs font-bold mt-1" style="color:${escapeHtml(accent)}">${escapeHtml(c.party_name || 'Kandidat Independen')}</p>
+              <p class="text-xs text-slate-500 mb-3">${escapeHtml(c.school || '')}</p>
+
+              ${c.tagline ? `<p class="text-xs italic text-slate-600 bg-slate-50 rounded-xl px-3 py-2 border border-slate-100 mb-4">“${escapeHtml(c.tagline)}”</p>` : ''}
+
+              <div class="mt-auto pt-3 flex flex-col gap-2">
+                <button type="button" data-action="detail" data-id="${c.id}" class="w-full py-2.5 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition">
+                  Lihat Visi &amp; Misi
+                </button>
+                <button type="button" data-action="choose" data-id="${c.id}" class="w-full py-3 px-4 rounded-xl text-white text-sm font-extrabold shadow-md hover:opacity-95 active:scale-[0.99] transition" style="background:${escapeHtml(accent)}">
+                  Pilih No. Urut ${escapeHtml(c.ballot_number)}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetail(candidateId) {
+      const c = state.candidates.find((x) => x.id === candidateId);
+      if (!c) return;
+      state.selectedCandidate = c;
+      document.getElementById('detail-badge').textContent = `No. Urut ${c.ballot_number}`;
+      document.getElementById('detail-name').textContent = c.name;
+      document.getElementById('detail-meta').textContent = [c.party_name, c.school].filter(Boolean).join(' • ');
+      document.getElementById('detail-vision').textContent = c.vision || '-';
+      document.getElementById('detail-mission').textContent = c.mission || '-';
+      document.getElementById('modal-detail').classList.remove('hidden');
+    }
+
+    function openConfirm(candidateId) {
+      const c = state.candidates.find((x) => x.id === candidateId);
+      if (!c) return;
+      state.selectedCandidate = c;
+      const numEl = document.getElementById('confirm-number');
+      numEl.textContent = c.ballot_number;
+      numEl.style.background = c.accent_color || '#DC2626';
+      document.getElementById('confirm-name').textContent = c.name;
+      document.getElementById('confirm-meta').textContent = [c.party_name, c.school].filter(Boolean).join(' • ');
+      document.getElementById('modal-detail').classList.add('hidden');
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    document.getElementById('form-token').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('input-token');
+      const errBox = document.getElementById('token-error');
+      const btn = document.getElementById('btn-verify-token');
+      const token = input.value.trim().toUpperCase();
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa token...';
+
+      try {
+        await apiFetch('/api/verify-token', {
+          method: 'POST',
+          body: JSON.stringify({ token }),
+        });
+        state.token = token;
+        const candData = await apiFetch('/api/candidates');
+        state.candidates = candData.candidates || [];
+        renderCandidates();
+        showView('ballot');
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+        if (err.data && err.data.voting_open === false) {
+          showView('closed');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>Buka Surat Suara</span><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" /></svg>';
+      }
+    });
+
+    document.getElementById('candidates-grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      if (btn.dataset.action === 'detail') openDetail(id);
+      if (btn.dataset.action === 'choose') openConfirm(id);
+    });
+
+    document.getElementById('btn-close-detail').addEventListener('click', () => document.getElementById('modal-detail').classList.add('hidden'));
+    document.getElementById('btn-detail-close-2').addEventListener('click', () => document.getElementById('modal-detail').classList.add('hidden'));
+    document.getElementById('btn-detail-select').addEventListener('click', () => {
+      if (state.selectedCandidate) openConfirm(state.selectedCandidate.id);
+    });
+    document.getElementById('btn-cancel-vote').addEventListener('click', () => document.getElementById('modal-confirm').classList.add('hidden'));
+
+    document.getElementById('btn-submit-vote').addEventListener('click', async () => {
+      if (!state.selectedCandidate || !state.token) return;
+      const btn = document.getElementById('btn-submit-vote');
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+
+      try {
+        const res = await apiFetch('/api/vote', {
+          method: 'POST',
+          body: JSON.stringify({
+            token: state.token,
+            candidate_id: state.selectedCandidate.id,
+          }),
+        });
+        sessionStorage.removeItem('pmr_digital_token');
+        state.token = '';
+        state.selectedCandidate = null;
+        document.getElementById('modal-confirm').classList.add('hidden');
+        document.getElementById('receipt-time').textContent = new Date(res.receipt_time).toLocaleString('id-ID');
+        showView('success');
+      } catch (err) {
+        document.getElementById('modal-confirm').classList.add('hidden');
+        showToast(err.message, 'error');
+        showView('token');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ya, Kirim Suara';
+      }
+    });
+
+    document.getElementById('btn-change-token').addEventListener('click', () => {
+      state.token = '';
+      showView('token');
+    });
+
+    document.getElementById('btn-reset-booth').addEventListener('click', () => {
+      document.getElementById('input-token').value = '';
+      document.getElementById('prefill-banner').classList.add('hidden');
+      loadInitial();
+    });
+
+    document.getElementById('btn-retry-status').addEventListener('click', loadInitial);
+
+    loadInitial();
+  </script>
+</body>
+</html>

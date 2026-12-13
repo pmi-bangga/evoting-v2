@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Verifikasi Kehadiran &amp; Presensi — E-Voting PMR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/app.css" />
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-red-50/30 flex flex-col">
+  <header class="border-b border-slate-200/80 bg-white/90 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div id="brand-logo"></div>
+        <div>
+          <p id="org-name" class="text-[11px] font-semibold uppercase tracking-wider text-red-600">PMI Kabupaten Purbalingga</p>
+          <h1 id="event-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">Presensi Peserta</h1>
+        </div>
+      </div>
+      <nav class="flex items-center gap-1.5 text-xs font-semibold">
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-red-600 text-white hover:bg-red-700 transition">Bilik Suara</a>
+        <a href="/results" class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 transition">Live Count</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-9">
+    <!-- Mode Info Banner -->
+    <div id="mode-banner" class="mb-6 rounded-2xl bg-white border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+      <div>
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-red-600 uppercase tracking-wider">
+          Meja Registrasi Digital (Hybrid)
+        </span>
+        <p id="mode-desc" class="text-sm text-slate-600 mt-0.5">
+          Cari nama &amp; asal sekolah Anda, lalu verifikasi 4 digit terakhir nomor HP untuk mencatat kehadiran dan menerima token hak suara.
+        </p>
+      </div>
+      <span id="mode-badge" class="self-start sm:self-center shrink-0 rounded-full px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+        Token Digital Aktif
+      </span>
+    </div>
+
+    <!-- Step 1: Pencarian Peserta -->
+    <section id="step-search" class="bg-white rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/40 p-5 sm:p-7">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+        <div>
+          <label for="filter-school" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Filter Asal Sekolah</label>
+          <select id="filter-school" class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium text-slate-800 focus:border-red-500 focus:bg-white focus:outline-none">
+            <option value="">Semua Sekolah</option>
+          </select>
+        </div>
+        <div>
+          <label for="search-name" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">Cari Nama Peserta</label>
+          <input
+            id="search-name"
+            type="search"
+            placeholder="Ketik nama Anda atau sekolah..."
+            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-800 focus:border-red-500 focus:bg-white focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div id="voters-summary" class="text-xs font-medium text-slate-500 mb-3">Memuat daftar peserta...</div>
+      <div id="voters-list" class="divide-y divide-slate-100 max-h-[52vh] overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- Step 2: Hasil Verifikasi & Token Digital (Roadmap 2.C) -->
+    <section id="step-result" class="hidden max-w-lg mx-auto animate-pop">
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-extrabold text-slate-900 mb-1">Kehadiran Terverifikasi</h2>
+        <p id="res-voter-info" class="text-sm font-semibold text-slate-600 mb-5">-</p>
+
+        <!-- Kotak Token Digital -->
+        <div id="digital-token-box" class="hidden rounded-2xl bg-gradient-to-br from-red-600 to-red-700 text-white p-6 mb-5 shadow-lg shadow-red-600/25">
+          <p class="text-xs font-bold uppercase tracking-widest text-red-100 mb-2">Token Hak Suara Sekali Pakai Anda</p>
+          <div id="res-token-code" class="token-input text-2xl sm:text-3xl font-extrabold tracking-widest bg-white/15 rounded-xl py-3 px-4 mb-3 select-all">PMR-XXXX-XX</div>
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button type="button" id="btn-copy-token" class="px-4 py-2 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold transition">
+              Salin Kode Token
+            </button>
+          </div>
+          <p class="text-[11px] text-red-100 mt-3 leading-relaxed">
+            Demi asas rahasia, sistem tidak menyimpan hubungan antara nama Anda dan kode token ini. Jangan tutup sebelum masuk ke bilik suara.
+          </p>
+        </div>
+
+        <!-- Info Jalur Fisik / Sudah Klaim -->
+        <div id="physical-info-box" class="hidden rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 p-4 text-sm leading-relaxed mb-5"></div>
+
+        <div class="flex flex-col gap-2.5">
+          <button type="button" id="btn-go-booth" class="hidden w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold shadow-lg transition">
+            Langsung Masuk Bilik Suara →
+          </button>
+          <a href="/" id="link-booth-plain" class="hidden w-full py-3.5 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-extrabold transition text-center">
+            Menuju Bilik Suara →
+          </a>
+          <button type="button" id="btn-back-list" class="w-full py-3 px-4 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+            Kembali ke Daftar Peserta
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Verifikasi 4 Digit HP -->
+  <div id="modal-verify" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl animate-pop">
+      <h3 class="text-lg font-extrabold text-slate-900">Verifikasi Identitas Peserta</h3>
+      <p id="verify-voter-label" class="text-sm text-slate-600 mt-1 mb-4">-</p>
+
+      <form id="form-verify" class="space-y-4">
+        <div>
+          <label for="input-phone4" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+            4 Digit Terakhir Nomor HP Terdaftar
+          </label>
+          <input
+            id="input-phone4"
+            type="text"
+            inputmode="numeric"
+            maxlength="4"
+            pattern="[0-9]{4}"
+            placeholder="Contoh: 1234"
+            class="token-input w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3 text-center text-2xl font-extrabold text-slate-900 focus:border-red-500 focus:bg-white focus:outline-none"
+            required
+          />
+        </div>
+        <div id="verify-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" id="btn-cancel-verify" class="py-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 hover:bg-slate-50">
+            Batal
+          </button>
+          <button type="submit" id="btn-submit-verify" class="py-3 rounded-xl bg-red-600 text-white text-sm font-bold hover:bg-red-700 shadow-md">
+            Verifikasi
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/assets/common.js"></script>
+  <script>
+    const { escapeHtml, apiFetch, showToast, pmiBadgeSvg } = window.EVoting;
+    document.getElementById('brand-logo').innerHTML = pmiBadgeSvg(38);
+
+    const state = {
+      voters: [],
+      hybridDigital: true,
+      selectedVoter: null,
+      issuedToken: '',
+    };
+
+    async function loadPresensi() {
+      try {
+        const data = await apiFetch('/api/presensi');
+        state.voters = data.voters || [];
+        state.hybridDigital = Boolean(data.hybrid_digital_enabled);
+
+        document.getElementById('event-title').textContent = `Presensi • ${data.event_title}`;
+        document.getElementById('org-name').textContent = data.organization;
+
+        const badge = document.getElementById('mode-badge');
+        const desc = document.getElementById('mode-desc');
+        if (state.hybridDigital) {
+          badge.className = 'self-start sm:self-center shrink-0 rounded-full px-3 py-1 text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+          badge.textContent = 'Mode Hybrid: Token Digital Aktif';
+          desc.textContent = 'Setelah verifikasi 4 digit terakhir HP, token hak suara langsung tampil di layar Anda (atau gunakan kartu cadangan fisik di meja panitia jika perangkat bermasalah).';
+        } else {
+          badge.className = 'self-start sm:self-center shrink-0 rounded-full px-3 py-1 text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200';
+          badge.textContent = 'Mode Kartu Fisik';
+          desc.textContent = 'Verifikasi kehadiran Anda di sini, lalu ambil kartu token fisik di meja registrasi panitia.';
+        }
+
+        const select = document.getElementById('filter-school');
+        const current = select.value;
+        select.innerHTML = '<option value="">Semua Sekolah</option>' +
+          (data.schools || []).map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+        select.value = current;
+
+        renderVoters();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    function renderVoters() {
+      const schoolFilter = document.getElementById('filter-school').value;
+      const query = document.getElementById('search-name').value.trim().toLowerCase();
+
+      const filtered = state.voters.filter((v) => {
+        if (schoolFilter && v.school !== schoolFilter) return false;
+        if (query && !v.name.toLowerCase().includes(query) && !v.school.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const hadirCount = state.voters.filter((v) => v.checked_in === 1).length;
+      document.getElementById('voters-summary').textContent =
+        `Menampilkan ${filtered.length} dari ${state.voters.length} peserta DPT (${hadirCount} sudah hadir).`;
+
+      const list = document.getElementById('voters-list');
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="py-10 text-center text-sm text-slate-400">Tidak ada peserta yang cocok dengan pencarian Anda.</div>';
+        return;
+      }
+
+      list.innerHTML = filtered.map((v) => {
+        const statusBadge = v.token_issued === 1
+          ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Hadir &amp; Sudah Dapat Token</span>'
+          : v.checked_in === 1
+            ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Hadir (Menunggu Kartu Fisik)</span>'
+            : '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Belum Presensi</span>';
+
+        return `
+          <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(v.name)}</p>
+              <p class="text-xs text-slate-500">${escapeHtml(v.school)}</p>
+            </div>
+            <div class="flex items-center justify-between sm:justify-end gap-2.5">
+              ${statusBadge}
+              <button
+                type="button"
+                data-voter-id="${v.id}"
+                class="btn-select-voter px-4 py-2 rounded-xl text-xs font-bold transition ${v.token_issued === 1 ? 'border border-slate-200 text-slate-600 hover:bg-slate-50' : 'bg-red-600 text-white hover:bg-red-700 shadow-sm'}"
+              >
+                ${v.token_issued === 1 ? 'Cek Status' : 'Verifikasi'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('filter-school').addEventListener('change', renderVoters);
+    document.getElementById('search-name').addEventListener('input', renderVoters);
+
+    document.getElementById('voters-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('.btn-select-voter');
+      if (!btn) return;
+      const id = Number(btn.dataset.voterId);
+      const voter = state.voters.find((v) => v.id === id);
+      if (!voter) return;
+
+      state.selectedVoter = voter;
+      document.getElementById('verify-voter-label').textContent = `${voter.name} — ${voter.school}`;
+      document.getElementById('input-phone4').value = '';
+      document.getElementById('verify-error').classList.add('hidden');
+      document.getElementById('modal-verify').classList.remove('hidden');
+      setTimeout(() => document.getElementById('input-phone4').focus(), 80);
+    });
+
+    document.getElementById('btn-cancel-verify').addEventListener('click', () => {
+      document.getElementById('modal-verify').classList.add('hidden');
+    });
+
+    document.getElementById('form-verify').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.selectedVoter) return;
+      const phone4 = document.getElementById('input-phone4').value.replace(/\D/g, '').slice(-4);
+      const errEl = document.getElementById('verify-error');
+      const btn = document.getElementById('btn-submit-verify');
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa...';
+
+      try {
+        const res = await apiFetch('/api/presensi', {
+          method: 'POST',
+          body: JSON.stringify({
+            voter_id: state.selectedVoter.id,
+            phone_last4: phone4,
+          }),
+        });
+
+        document.getElementById('modal-verify').classList.add('hidden');
+        document.getElementById('step-search').classList.add('hidden');
+        document.getElementById('step-result').classList.remove('hidden');
+        document.getElementById('res-voter-info').textContent = `${res.voter.name} • ${res.voter.school}`;
+
+        const digitalBox = document.getElementById('digital-token-box');
+        const physicalBox = document.getElementById('physical-info-box');
+        const btnGoBooth = document.getElementById('btn-go-booth');
+        const linkPlain = document.getElementById('link-booth-plain');
+
+        digitalBox.classList.add('hidden');
+        physicalBox.classList.add('hidden');
+        btnGoBooth.classList.add('hidden');
+        linkPlain.classList.add('hidden');
+
+        if (res.mode === 'digital' && res.token && !res.already_issued) {
+          state.issuedToken = res.token;
+          document.getElementById('res-token-code').textContent = res.token;
+          digitalBox.classList.remove('hidden');
+          btnGoBooth.classList.remove('hidden');
+        } else {
+          physicalBox.textContent = res.message;
+          physicalBox.classList.remove('hidden');
+          linkPlain.classList.remove('hidden');
+        }
+
+        await loadPresensi();
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verifikasi';
+      }
+    });
+
+    document.getElementById('btn-copy-token').addEventListener('click', async () => {
+      if (!state.issuedToken) return;
+      try {
+        await navigator.clipboard.writeText(state.issuedToken);
+        showToast('Kode token berhasil disalin!', 'success');
+      } catch (_) {
+        showToast('Silakan salin kode secara manual.', 'info');
+      }
+    });
+
+    document.getElementById('btn-go-booth').addEventListener('click', () => {
+      if (state.issuedToken) {
+        sessionStorage.setItem('pmr_digital_token', state.issuedToken);
+      }
+      window.location.href = '/';
+    });
+
+    document.getElementById('btn-back-list').addEventListener('click', () => {
+      state.issuedToken = '';
+      document.getElementById('step-result').classList.add('hidden');
+      document.getElementById('step-search').classList.remove('hidden');
+    });
+
+    loadPresensi();
+  </script>
+</body>
+</html>

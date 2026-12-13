@@ -1,0 +1,95 @@
+:root {
+  --pmi-red: #dc2626;
+  --pmi-red-dark: #991b1b;
+  --pmi-red-soft: #fef2f2;
+  --ink: #0f172a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(10px);
+}
+
+.token-input {
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulseSlow {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.72; transform: scale(0.98); }
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 2.8s ease-in-out infinite;
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: translateY(8px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.animate-pop {
+  animation: popIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Area Cetak Khusus (Berita Acara PDF A4 & Kartu Token Fisik) */
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+  }
+
+  .token-card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8mm;
+  }
+
+  .token-print-card {
+    border: 1.5px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 8mm 6mm;
+    text-align: center;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .berita-acara-page {
+    font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+}
