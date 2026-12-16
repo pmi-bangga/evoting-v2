@@ -26,7 +26,9 @@ export async function onRequestPost(context) {
     const tagline = String(body.tagline || '').trim();
     const vision = String(body.vision || '').trim();
     const mission = String(body.mission || '').trim();
-    const photoUrl = String(body.photo_url || '').trim();
+    // photo_url hanya diubah jika dikirim. Form admin tidak mengirim field ini,
+    // sehingga jika dikosongkan di sini, foto kandidat akan ikut terhapus saat edit.
+    const photoUrl = typeof body.photo_url === 'string' ? body.photo_url.trim() : null;
     const accentColor = String(body.accent_color || '#DC2626').trim();
 
     if (!ballotNumber || !name) {
@@ -36,7 +38,7 @@ export async function onRequestPost(context) {
     if (id) {
       await DB.prepare(
         `UPDATE candidates
-         SET ballot_number = ?, name = ?, party_name = ?, school = ?, tagline = ?, vision = ?, mission = ?, photo_url = ?, accent_color = ?
+         SET ballot_number = ?, name = ?, party_name = ?, school = ?, tagline = ?, vision = ?, mission = ?, photo_url = COALESCE(?, photo_url), accent_color = ?
          WHERE id = ?`
       )
         .bind(ballotNumber, name, partyName, school, tagline, vision, mission, photoUrl, accentColor, id)
@@ -49,7 +51,7 @@ export async function onRequestPost(context) {
       `INSERT INTO candidates (ballot_number, name, party_name, school, tagline, vision, mission, photo_url, accent_color)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-      .bind(ballotNumber, name, partyName, school, tagline, vision, mission, photoUrl, accentColor)
+      .bind(ballotNumber, name, partyName, school, tagline, vision, mission, photoUrl || '', accentColor)
       .run();
     await logAudit(DB, 'TAMBAH_KANDIDAT', `No. ${ballotNumber} ${name}`);
     return json({ ok: true, message: 'Kandidat baru ditambahkan.' });
