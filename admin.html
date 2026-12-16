@@ -447,6 +447,20 @@
           </div>
         </div>
         <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Foto Kandidat</label>
+          <div class="flex items-center gap-3">
+            <img id="c-photo-preview" src="" alt="Preview Foto" class="w-16 h-16 rounded-xl object-cover border border-slate-200 bg-slate-50" />
+            <div class="flex-1">
+              <label class="inline-block px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold cursor-pointer hover:bg-slate-50">
+                <span id="c-photo-btn">📷 Pilih Foto</span>
+                <input type="file" id="c-photo-file" accept="image/*" class="hidden" />
+              </label>
+              <p class="text-[11px] text-slate-500 mt-1">Dipotong otomatis menjadi persegi 320×320. Kosongkan untuk tetap memakai foto lama.</p>
+            </div>
+          </div>
+          <input type="hidden" id="c-photo-data" />
+        </div>
+        <div>
           <label class="block text-xs font-bold text-slate-500 mb-1">Visi</label>
           <textarea id="c-vision" rows="2" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"></textarea>
         </div>
@@ -1066,11 +1080,59 @@
       window.print();
     });
 
+    // Foto kandidat: pilih file, potong persegi 320x320, kompres JPG (disimpan sebagai data URL di database)
+    function setCandPhotoPreview(src) {
+      document.getElementById('c-photo-data').value = '';
+      document.getElementById('c-photo-file').value = '';
+      document.getElementById('c-photo-btn').textContent = '📷 Pilih Foto';
+      const img = document.getElementById('c-photo-preview');
+      img.src = src || 'https://ui-avatars.com/api/?name=PMR&background=FFF1F2&color=E30613&bold=true&size=128';
+    }
+
+    document.getElementById('c-photo-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('Pilih file gambar (JPG, PNG, atau WebP).', 'error');
+        return;
+      }
+      const btn = document.getElementById('c-photo-btn');
+      btn.textContent = '⏳ Memproses...';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const SIZE = 320;
+          const canvas = document.createElement('canvas');
+          canvas.width = SIZE;
+          canvas.height = SIZE;
+          const ctx = canvas.getContext('2d');
+          const side = Math.min(img.width, img.height);
+          const sx = (img.width - side) / 2;
+          const sy = (img.height - side) / 2;
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, SIZE, SIZE);
+          ctx.drawImage(img, sx, sy, side, side, 0, 0, SIZE, SIZE);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          document.getElementById('c-photo-data').value = dataUrl;
+          document.getElementById('c-photo-preview').src = dataUrl;
+          btn.textContent = '✓ Foto Siap';
+        };
+        img.onerror = () => {
+          showToast('Gagal membaca file gambar. Coba foto lain.', 'error');
+          btn.textContent = '📷 Pilih Foto';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
     // Candidates
     document.getElementById('btn-open-add-cand').addEventListener('click', () => {
       document.getElementById('form-cand').reset();
       document.getElementById('c-id').value = '';
       document.getElementById('c-color').value = '#DC2626';
+      setCandPhotoPreview('');
       document.getElementById('modal-cand-title').textContent = 'Tambah Kandidat';
       document.getElementById('modal-cand').classList.remove('hidden');
     });
@@ -1089,6 +1151,7 @@
         document.getElementById('c-color').value = c.accent_color || '#DC2626';
         document.getElementById('c-vision').value = c.vision || '';
         document.getElementById('c-mission').value = c.mission || '';
+        setCandPhotoPreview(c.photo_url || '');
         document.getElementById('modal-cand-title').textContent = 'Edit Kandidat';
         document.getElementById('modal-cand').classList.remove('hidden');
         return;
@@ -1125,6 +1188,7 @@
             accent_color: document.getElementById('c-color').value,
             vision: document.getElementById('c-vision').value,
             mission: document.getElementById('c-mission').value,
+            photo_url: document.getElementById('c-photo-data').value || undefined,
           }),
         });
         document.getElementById('modal-cand').classList.add('hidden');
