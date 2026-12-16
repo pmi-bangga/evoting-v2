@@ -24,7 +24,7 @@ Panduan ini dirancang agar Anda dapat mengunggah dan menjalankan sistem E-Voting
 4. Beri nama database, misalnya `evoting-pmr-db`, pilih lokasi terdekat (misal *Asia Pacific*), lalu klik **Create**.
 5. Setelah database dibuat, buka tab **Console** pada halaman database tersebut:
    * Buka file `schema.sql` di komputer Anda (dengan Notepad/TextEdit), salin seluruh isinya, tempel ke **Console** D1, lalu klik **Execute**.
-   * Buka file `seed.sql`, salin seluruh isinya, tempel ke **Console** D1, lalu klik **Execute** (untuk mengisi contoh kandidat, DPT, dan token awal; nanti bisa diubah langsung di `/admin`).
+   * Buka file `seed.sql`, salin seluruh isinya, tempel ke **Console** D1, lalu klik **Execute** (untuk mengisi contoh kandidat dan DPT; nanti bisa diubah langsung di `/admin`). **Token tidak dibuat otomatis**: buat lewat menu Token di `/admin` setelah deploy. Hapus contoh kandidat/DPT yang tidak dipakai sebelum acara.
 
 ---
 

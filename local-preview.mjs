@@ -78,13 +78,16 @@ if (isNewDb) {
   const seed = fs.readFileSync(path.join(ROOT, 'seed.sql'), 'utf8');
   sqlite.exec(schema);
   sqlite.exec(seed);
-  console.log('Database SQLite lokal dibuat dan diisi dari schema.sql + seed.sql');
+  // Token demo hanya untuk uji lokal (tidak ikut seed produksi)
+  sqlite.exec(fs.readFileSync(path.join(ROOT, 'seed-demo-tokens.sql'), 'utf8'));
+  console.log('Database SQLite lokal dibuat dan diisi dari schema.sql + seed.sql + seed-demo-tokens.sql');
 }
 
 const DB = createD1Wrapper(sqlite);
 const env = {
   DB,
-  ADMIN_PIN: process.env.ADMIN_PIN || '',
+  // PIN lokal default hanya untuk uji coba di komputer sendiri (bukan produksi)
+  ADMIN_PIN: process.env.ADMIN_PIN || 'pmr2026',
 };
 
 const MIME_TYPES = {

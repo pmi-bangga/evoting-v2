@@ -8,8 +8,7 @@ INSERT OR IGNORE INTO settings (key, value) VALUES
   ('organization', 'Palang Merah Indonesia (PMI) Kabupaten Purbalingga'),
   ('voting_open', '1'),
   ('results_published', '0'),
-  ('hybrid_digital_enabled', '1'),
-  ('admin_pin', 'pmr2026');
+  ('hybrid_digital_enabled', '1');
 
 -- Contoh 3 Kandidat (Silakan ubah atau lengkapi melalui Panel Admin)
 INSERT OR IGNORE INTO candidates (id, ballot_number, name, party_name, school, tagline, vision, mission, accent_color) VALUES
@@ -61,21 +60,9 @@ INSERT OR IGNORE INTO voters (id, name, school, phone_last4) VALUES
   (9, 'Ilham Maulana', 'MAN Purbalingga', '5566'),
   (10, 'Kezia Anastasya', 'SMAN 2 Purbalingga', '7788');
 
--- Contoh stok awal 10 token fisik siap pakai ('issued', channel 'physical')
--- dan 10 token cadangan digital ('available')
-INSERT OR IGNORE INTO tokens (code, status, channel, issued_at) VALUES
-  ('PMR-7K2M-9P', 'issued', 'physical', datetime('now')),
-  ('PMR-4N8W-3X', 'issued', 'physical', datetime('now')),
-  ('PMR-9Q5R-2H', 'issued', 'physical', datetime('now')),
-  ('PMR-6T3V-8C', 'issued', 'physical', datetime('now')),
-  ('PMR-2Y7Z-5F', 'issued', 'physical', datetime('now'));
-
-INSERT OR IGNORE INTO tokens (code, status, channel) VALUES
-  ('PMR-8A4B-6D', 'available', 'unassigned'),
-  ('PMR-3C9E-7G', 'available', 'unassigned'),
-  ('PMR-5H2J-4K', 'available', 'unassigned'),
-  ('PMR-7M6N-8P', 'available', 'unassigned'),
-  ('PMR-9R3S-5T', 'available', 'unassigned');
+-- Token TIDAK dibuat otomatis di produksi. Buat token lewat Panel Admin (menu Token),
+-- supaya kode yang dipakai tidak tersimpan di repo publik. Token demo untuk uji lokal
+-- ada di seed-demo-tokens.sql (JANGAN dijalankan di database produksi).
 
 INSERT OR IGNORE INTO audit_logs (action, detail) VALUES
   ('INISIALISASI', 'Database awal sistem e-voting v2.0 siap digunakan');
