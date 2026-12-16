@@ -5,7 +5,7 @@ pages_build_output_dir = "."
 # Binding Database D1:
 # Jika deploy melalui Dashboard Cloudflare Pages (via GitHub),
 # atur Binding ini di: Settings -> Bindings -> Add -> D1 database
-Variable name: DB
+# Variable name: DB
 [[d1_databases]]
 binding = "DB"
 database_name = "evoting-pmr-db"
