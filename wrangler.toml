@@ -8,5 +8,5 @@ pages_build_output_dir = "."
 # Variable name: DB
 # [[d1_databases]]
 # binding = "DB"
-# database_name = "evoting-pmr-db"
-# database_id = "GANTI_DENGAN_DATABASE_ID_ANDA"
+database_name = "evoting-pmr-db"
+database_id = "22f05915-a23e-4c2d-9e65-26d8d1077d5a"
