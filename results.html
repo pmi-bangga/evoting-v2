@@ -159,9 +159,11 @@
             <span class="inline-block rounded-full px-3 py-1 text-xs font-extrabold ${isFirst ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-slate-200'} mb-4">
               ${medal}
             </span>
-            <div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-xl font-extrabold text-white mb-3 shadow-lg" style="background:${escapeHtml(accent)}">
+            ${c.photo_url
+              ? `<img src="${escapeHtml(c.photo_url)}" alt="${escapeHtml(c.name)}" class="w-16 h-16 rounded-2xl mx-auto object-cover mb-3 shadow-lg border border-white/10" />`
+              : `<div class="w-16 h-16 rounded-2xl mx-auto flex items-center justify-center text-xl font-extrabold text-white mb-3 shadow-lg" style="background:${escapeHtml(accent)}">
               ${escapeHtml(initials(c.name))}
-            </div>
+            </div>`}
             <p class="text-xs font-bold uppercase tracking-wider text-slate-400">No. Urut ${escapeHtml(c.ballot_number)}</p>
             <h3 class="text-lg sm:text-xl font-extrabold text-white mt-0.5">${escapeHtml(c.name)}</h3>
             <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(c.party_name || '')} ${c.school ? '• ' + escapeHtml(c.school) : ''}</p>
